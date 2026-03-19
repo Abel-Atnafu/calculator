@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scientific Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f0f0f;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .calc {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 20px;
+      width: 380px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+
+    .display {
+      padding: 1.5rem 1.25rem 1rem;
+      text-align: right;
+      border-bottom: 1px solid #2e2e2e;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: #111;
+    }
+
+    .expr {
+      font-size: 13px;
+      color: #555;
+      min-height: 18px;
+      margin-bottom: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .val {
+      font-size: 36px;
+      font-weight: 400;
+      color: #f0f0f0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: -0.5px;
+    }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #2e2e2e;
+      background: #141414;
+    }
+
+    .mode-btn {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid #333;
+      background: none;
+      color: #666;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: #185FA5;
+      border-color: #185FA5;
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .btn {
+      border: none;
+      background: none;
+      border-top: 1px solid #2a2a2a;
+      border-right: 1px solid #2a2a2a;
+      padding: 16px 0;
+      font-size: 14px;
+      font-weight: 400;
+      color: #ccc;
+      cursor: pointer;
+      transition: background 0.1s;
+      font-family: inherit;
+    }
+
+    .btn:nth-child(5n) { border-right: none; }
+    .btn:hover { background: #252525; }
+    .btn:active { background: #333; transform: scale(0.96); }
+
+    .btn.sci { color: #7ab8f5; font-size: 12px; }
+    .btn.op { color: #f5a623; font-weight: 500; font-size: 16px; }
+    .btn.eq { background: #185FA5; color: #fff; font-weight: 500; font-size: 16px; }
+    .btn.eq:hover { background: #0C447C; }
+    .btn.clear { color: #e05c5c; font-weight: 500; }
+    .btn.num { color: #f0f0f0; font-size: 16px; }
+    .btn.wide { grid-column: span 2; }
+    .btn.const { color: #a78bfa; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="calc">
+    <div class="display">
+      <div class="expr" id="expr"></div>
+      <div class="val" id="val">0</div>
+    </div>
+
+    <div class="mode-row">
+      <button class="mode-btn active" id="deg-btn" onclick="setMode('deg')">DEG</button>
+      <button class="mode-btn" id="rad-btn" onclick="setMode('rad')">RAD</button>
+    </div>
+
+    <div class="grid">
+      <button class="btn sci" onclick="sciFunc('sin')">sin</button>
+      <button class="btn sci" onclick="sciFunc('cos')">cos</button>
+      <button class="btn sci" onclick="sciFunc('tan')">tan</button>
+      <button class="btn sci" onclick="sciFunc('log')">log</button>
+      <button class="btn sci" onclick="sciFunc('ln')">ln</button>
+
+      <button class="btn sci" onclick="sciFunc('asin')">sin⁻¹</button>
+      <button class="btn sci" onclick="sciFunc('acos')">cos⁻¹</button>
+      <button class="btn sci" onclick="sciFunc('atan')">tan⁻¹</button>
+      <button class="btn sci" onclick="sciFunc('sqrt')">√</button>
+      <button class="btn sci" onclick="sciFunc('sq')">x²</button>
+
+      <button class="btn sci" onclick="sciFunc('pow10')">10ˣ</button>
+      <button class="btn sci" onclick="sciFunc('exp')">eˣ</button>
+      <button class="btn sci" onclick="sciFunc('inv')">1/x</button>
+      <button class="btn sci" onclick="sciFunc('abs')">|x|</button>
+      <button class="btn sci" onclick="sciFunc('fact')">x!</button>
+
+      <button class="btn const" onclick="insertConst(Math.PI)">π</button>
+      <button class="btn const" onclick="insertConst(Math.E)">e</button>
+      <button class="btn op" onclick="sign()">+/−</button>
+      <button class="btn op" onclick="pct()">%</button>
+      <button class="btn clear" onclick="ac()">AC</button>
+
+      <button class="btn num" onclick="num('7')">7</button>
+      <button class="btn num" onclick="num('8')">8</button>
+      <button class="btn num" onclick="num('9')">9</button>
+      <button class="btn op" onclick="backspace()">⌫</button>
+      <button class="btn op" onclick="op('/')">÷</button>
+
+      <button class="btn num" onclick="num('4')">4</button>
+      <button class="btn num" onclick="num('5')">5</button>
+      <button class="btn num" onclick="num('6')">6</button>
+      <button class="btn op" onclick="op('*')">×</button>
+      <button class="btn op" onclick="op('-')">−</button>
+
+      <button class="btn num" onclick="num('1')">1</button>
+      <button class="btn num" onclick="num('2')">2</button>
+      <button class="btn num" onclick="num('3')">3</button>
+      <button class="btn op" onclick="op('+')">+</button>
+      <button class="btn eq" onclick="eq()" style="grid-row: span 2; padding: 0;">=</button>
+
+      <button class="btn num wide" onclick="num('0')">0</button>
+      <button class="btn num" onclick="dot()">.</button>
+      <button class="btn sci" onclick="sciFunc('pow')">xʸ</button>
+    </div>
+  </div>
+
+  <script>
+    let cur = '0', prev = '', operator = null, fresh = false, mode = 'deg';
+    const vEl = document.getElementById('val');
+    const eEl = document.getElementById('expr');
+
+    function render() { vEl.textContent = cur; }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('deg-btn').classList.toggle('active', m === 'deg');
+      document.getElementById('rad-btn').classList.toggle('active', m === 'rad');
+    }
+
+    function toRad(x) { return mode === 'deg' ? x * Math.PI / 180 : x; }
+    function fromRad(x) { return mode === 'deg' ? x * 180 / Math.PI : x; }
+
+    function factorial(n) {
+      n = Math.round(n);
+      if (n < 0) return NaN;
+      if (n === 0 || n === 1) return 1;
+      if (n > 170) return Infinity;
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function num(d) {
+      if (fresh) { cur = d; fresh = false; }
+      else cur = cur === '0' ? d : cur + d;
+      render();
+    }
+
+    function dot() {
+      if (fresh) { cur = '0.'; fresh = false; }
+      else if (!cur.includes('.')) cur += '.';
+      render();
+    }
+
+    function insertConst(val) {
+      cur = parseFloat(val.toFixed(10)).toString();
+      fresh = false;
+      render();
+    }
+
+    function op(o) {
+      if (operator && !fresh) calc();
+      prev = cur; operator = o; fresh = true;
+      const sym = {'+': '+', '-': '−', '*': '×', '/': '÷'}[o] || o;
+      eEl.textContent = prev + ' ' + sym;
+    }
+
+    function calc() {
+      if (!operator || !prev) return;
+      let a = parseFloat(prev), b = parseFloat(cur), r;
+      if (operator === '+') r = a + b;
+      else if (operator === '-') r = a - b;
+      else if (operator === '*') r = a * b;
+      else if (operator === '/') r = b === 0 ? NaN : a / b;
+      else if (operator === 'pow') r = Math.pow(a, b);
+      if (isNaN(r) || !isFinite(r)) cur = 'Error';
+      else cur = parseFloat(r.toFixed(10)).toString();
+      operator = null; prev = ''; fresh = true;
+      render();
+    }
+
+    function eq() {
+      if (operator) { eEl.textContent = ''; calc(); }
+    }
+
+    function ac() {
+      cur = '0'; prev = ''; operator = null; fresh = false;
+      eEl.textContent = ''; render();
+    }
+
+    function backspace() {
+      if (fresh || cur === 'Error') { cur = '0'; render(); return; }
+      cur = cur.length > 1 ? cur.slice(0, -1) : '0';
+      render();
+    }
+
+    function sign() {
+      if (cur !== '0' && cur !== 'Error') {
+        cur = cur.startsWith('-') ? cur.slice(1) : '-' + cur;
+        render();
+      }
+    }
+
+    function pct() {
+      cur = parseFloat((parseFloat(cur) / 100).toFixed(10)).toString();
+      render();
+    }
+
+    function sciFunc(fn) {
+      let x = parseFloat(cur), r;
+      if (isNaN(x) && fn !== 'pow') { cur = 'Error'; render(); return; }
+      switch (fn) {
+        case 'sin':   r = Math.sin(toRad(x)); break;
+        case 'cos':   r = Math.cos(toRad(x)); break;
+        case 'tan':   r = Math.tan(toRad(x)); break;
+        case 'asin':  r = fromRad(Math.asin(x)); break;
+        case 'acos':  r = fromRad(Math.acos(x)); break;
+        case 'atan':  r = fromRad(Math.atan(x)); break;
+        case 'log':   r = Math.log10(x); break;
+        case 'ln':    r = Math.log(x); break;
+        case 'sqrt':  r = Math.sqrt(x); break;
+        case 'sq':    r = x * x; break;
+        case 'pow10': r = Math.pow(10, x); break;
+        case 'exp':   r = Math.exp(x); break;
+        case 'inv':   r = x === 0 ? NaN : 1 / x; break;
+        case 'abs':   r = Math.abs(x); break;
+        case 'fact':  r = factorial(x); break;
+        case 'pow':
+          prev = cur; operator = 'pow'; fresh = true;
+          eEl.textContent = cur + ' ^';
+          return;
+        default: r = x;
+      }
+      if (isNaN(r) || !isFinite(r)) cur = 'Error';
+      else cur = parseFloat(r.toFixed(10)).toString();
+      fresh = true;
+      render();
+    }
+  </script>
+</body>
+</html>
